@@ -173,6 +173,50 @@ jobs:
           set -o pipefail
           node cli.mjs bridge-in --amount 1000 --receiver "$ADMIN_ADDRESS" --chain-id "$DEFAULT_CHAIN_ID" 2>&1 | tee bridge.log
           ! grep -q "Erro fatal" bridge.log
+      - name: Subir o nó da L3 e conferir que ele enxerga o depósito da L1
+        env:
+          NODE_ID: node1
+          SEQUENCERS_LIST: node1
+          HTTP_PORT: '8545'
+          P2P_PORT: '6000'
+          L3_FOLDER_NAME: woo_genesis_${{ inputs.chain_id }}
+          WALEO_CONTRACT_ID: wanpedleo
+          EXECUTION_FEE: '5'
+        run: |
+          set -uo pipefail
+          RECEIVER="$ADMIN_ADDRESS"
+          rpc() { curl -s -X POST "http://127.0.0.1:$HTTP_PORT" -H 'content-type: application/json' -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$1\",\"params\":$2}"; }
+          val() { node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(String(JSON.parse(s).result ?? ""))}catch{console.log("")}})'; }
+
+          npx tsx src/rpc.ts > node.log 2>&1 &
+          NODE_PID=$!
+          trap 'kill $NODE_PID 2>/dev/null || true' EXIT
+
+          echo "Esperando o nó subir..."
+          UP=0
+          for i in $(seq 1 60); do
+            if curl -sf "http://127.0.0.1:$HTTP_PORT/health" >/dev/null; then UP=1; break; fi
+            kill -0 $NODE_PID 2>/dev/null || break
+            sleep 3
+          done
+          if [ $UP != 1 ]; then echo "O nó não subiu. Últimas linhas:"; tail -40 node.log; exit 1; fi
+          curl -s "http://127.0.0.1:$HTTP_PORT/health"; echo
+
+          echo "Esperando o indexer creditar o depósito (ele olha a L1 a cada 15 s)..."
+          BAL=""
+          for i in $(seq 1 24); do
+            BAL=$(rpc woo_getTokenBalance "[\"$RECEIVER\",\"$WALEO_CONTRACT_ID\"]" | val)
+            echo "tentativa $i: saldo de $WALEO_CONTRACT_ID = ${BAL:-?}"
+            [ "$BAL" = "1000" ] && break
+            sleep 10
+          done
+          echo "Saldo de gás na L3 (informativo): $(rpc woo_getBalance "[\"$RECEIVER\"]" | val)"
+          echo "--- trecho do log do nó ---"; grep -E "BRIDGE IN|MINT SUCESSO|INDEXER|Estado carregado|Banco novo|Depósito" node.log | head -15
+          if [ "$BAL" != "1000" ]; then echo "FALHA: o nó não creditou o depósito de 1000."; tail -40 node.log; exit 1; fi
+          echo "OK: o nó leu o bridge_in da L1 e creditou 1000 $WALEO_CONTRACT_ID na L3."
+      - name: Esconder a chave dos logs antes de guardar
+        if: always()
+        run: sed -i "s|$PRIVATE_KEY|***|g" full.log bridge.log node.log 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -180,3 +224,4 @@ jobs:
           path: |
             full.log
             bridge.log
+            node.log

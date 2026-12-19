@@ -51,7 +51,6 @@ footer{padding:30px 0 50px;color:var(--mut);font-size:13.5px;border-top:1px soli
     <a href="#what" data-i="nav_what">What it is</a>
     <a href="#arch" data-i="nav_arch">Architecture</a>
     <a href="#tests" data-i="nav_tests">Test results</a>
-    <a href="#road" data-i="nav_road">Roadmap</a>
     <a href="#run" data-i="nav_run">Run it</a>
   </nav>
   <button class="lang" id="lang">PT</button>
@@ -136,14 +135,6 @@ footer{padding:30px 0 50px;color:var(--mut);font-size:13.5px;border-top:1px soli
   </table></div>
 </div></section>
 
-<section id="road"><div class="wrap">
-  <h2 data-i="road_h">Roadmap</h2>
-  <p class="sub" data-i="road_sub">What a grant would fund, in order.</p>
-  <div class="grid" id="roadcards"></div>
-  <div style="height:16px"></div>
-  <p class="note" data-i="trust">Today the L3 is a sidechain with a trusted sequencer. The node rejects forged, foreign and replayed proofs; withdrawals and the emergency exit are written but not yet exercised on testnet. Testnet only; not open to the public with real value.</p>
-</div></section>
-
 <section id="run"><div class="wrap">
   <h2 data-i="run_h">Run it</h2>
   <p class="sub" data-i="run_sub">Two nodes plus Postgres, as in CI.</p>
@@ -183,16 +174,8 @@ const TESTS=[
  ['Sequencer posting a batch / state root on L1','wip','pending'],
  ['Withdrawal L3 → L1 with claim_withdrawal and emergency exit','no','not yet run'],
 ];
-const ROAD=[
- ['1','Browser proving end-to-end','Swap and liquidity proved in the wallet and accepted by a live node.'],
- ['2','Batches on L1','Sequencer commits state roots to Genesis on testnet continuously.'],
- ['3','Withdrawals','claim_withdrawal against the posted root, then the emergency exit drill.'],
- ['4','Adversarial run','Forged, foreign and replayed DEX proofs against a live node.'],
- ['5','Decentralised sequencing','Leader rotation across several sequencers; slashing already in Genesis.'],
- ['6','One-click L3','Web form to launch a new L3 on testnet, then an external audit.'],
-];
 const PT={
- nav_live:'Ao vivo',nav_what:'O que é',nav_arch:'Arquitetura',nav_tests:'Testes',nav_road:'Próximos passos',nav_run:'Rodar',
+ nav_live:'Ao vivo',nav_what:'O que é',nav_arch:'Arquitetura',nav_tests:'Testes',nav_run:'Rodar',
  h1:'Crie uma <em>L3 própria</em> sobre a Aleo, com DEX verificado por ZK e uma ponte com saída de emergência.',
  lead:'O WooSDK faz o deploy de um contrato Genesis na Aleo, roda um sequenciador L3 que só aceita mudanças de estado com prova Aleo verificada, e traz uma carteira que gera essas provas no navegador do usuário. Rodando hoje na testnet da Aleo.',
  cta1:'Ver ao vivo na testnet',cta2:'O que foi testado',
@@ -212,12 +195,9 @@ const PT={
  a1h:'Carteira',a1p:'Assina e prova no navegador (@provablehq/sdk).',a2h:'Nós da L3',a2p:'Verificam provas, aplicam a conta do DEX, propagam por P2P, guardam no Postgres.',
  a3h:'Sequenciador',a3p:'Monta o lote e a raiz Poseidon2 de todo o estado.',a4h:'Aleo L1 · Genesis',a4p:'<code>commit_rollup</code>, <code>bridge_in</code>, <code>claim_withdrawal</code>, saída de emergência.',
  tests_h:'Resultados dos testes',tests_sub:'O que já foi exercitado, onde, e o que ainda não. Esta página é honesta de propósito.',t_layer:'Camada',t_status:'Status',t_where:'Onde',
- road_h:'Próximos passos',road_sub:'O que um grant financiaria, em ordem.',
- trust:'Hoje a L3 é uma sidechain com sequenciador confiável. O nó recusa provas falsas, de outra pessoa ou repetidas; o saque e a saída de emergência estão escritos, mas ainda não foram exercitados na testnet. Só testnet; não aberto ao público com valor real.',
  run_h:'Rodar',run_sub:'Dois nós e o Postgres, como na CI.',foot:'Feito sobre a Aleo. Só testnet. Contratos e nó abertos para revisão da equipe da Aleo.'
 };
 const TESTS_PT=['Testes unitários (motor do DEX, verificador de prova, valores BigInt, raiz de estado, segurança, estado no Postgres)','Dois nós + Postgres no Docker, propagação P2P','Ponta a ponta com nós rodando: transferência assinada, replay, nonce errado, valores inválidos, assinatura alheia, estouro, saldo insuficiente','Provas ZK reais do fluxo completo do DEX (depósito → pool → liquidez → swaps → remover → saque), nenhum token criado ou perdido','Genesis publicado na testnet; initialize_bridge, spawn_chain, mint_gas','Depósito L1 → L3: o nó detecta o bridge_in na testnet e credita 1000','Build da carteira com cabeçalhos de isolamento cross-origin','Prova ZK gerada num navegador real (swap, liquidez)','Sequenciador publicando lote / raiz de estado na L1','Saque L3 → L1 com claim_withdrawal e saída de emergência'];
-const ROAD_PT=[['Prova no navegador ponta a ponta','Swap e liquidez provados na carteira e aceitos por um nó rodando.'],['Lotes na L1','Sequenciador publicando raízes de estado no Genesis da testnet, sem parar.'],['Saques','claim_withdrawal contra a raiz publicada, depois o ensaio da saída de emergência.'],['Teste adversarial','Provas do DEX falsas, alheias e repetidas contra um nó rodando.'],['Sequenciamento descentralizado','Rodízio de líder entre vários sequenciadores; o slashing já está no Genesis.'],['L3 com um clique','Formulário web para criar uma L3 nova na testnet, depois auditoria externa.']];
 const ST={ok:['Passed','Passou','t-ok'],wip:['Pending','Pendente','t-wip'],no:['Not run','Não testado','t-no']};
 let lang=(navigator.language||'').startsWith('pt')?'pt':'en';
 const EN={};document.querySelectorAll('[data-i]').forEach(e=>EN[e.dataset.i]=e.innerHTML);
@@ -226,7 +206,6 @@ function render(){
   document.querySelectorAll('[data-i]').forEach(e=>{const k=e.dataset.i;e.innerHTML=lang==='pt'&&PT[k]?PT[k]:EN[k]});
   document.getElementById('lang').textContent=lang==='pt'?'EN':'PT';
   document.getElementById('testrows').innerHTML=TESTS.map((t,i)=>`<tr><td>${lang==='pt'?TESTS_PT[i]:t[0]}</td><td><span class="tag ${ST[t[1]][2]}">${ST[t[1]][lang==='pt'?1:0]}</span></td><td class="small">${t[2]}</td></tr>`).join('');
-  document.getElementById('roadcards').innerHTML=ROAD.map((r,i)=>`<div class="card"><h3>${r[0]}. ${lang==='pt'?ROAD_PT[i][0]:r[1]}</h3><p>${lang==='pt'?ROAD_PT[i][1]:r[2]}</p></div>`).join('');
   document.getElementById('txs').innerHTML=TXS.map(t=>`<tr><td>${t[0]}</td><td class="mono"><a href="${EXP}/transaction/${t[1]}" target="_blank" rel="noopener">${t[1].slice(0,14)}…${t[1].slice(-6)}</a></td></tr>`).join('');
   renderProgs();
 }

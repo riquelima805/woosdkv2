@@ -13,7 +13,7 @@ on:
         default: false
       chain_id:
         description: 'Chain ID NOVO (o nome woo_genesis_<id>.aleo precisa estar livre na testnet)'
-        default: '198851'
+        default: '19881'
 
 env:
   NODE_VERSION: '20'
@@ -57,8 +57,8 @@ jobs:
       - run: npm run build
       - name: COOP/COEP presentes no preview
         run: |
-          npx vite preview --port 4173 &
-          sleep 6
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort &
+          curl -s -o /dev/null --retry 15 --retry-delay 2 --retry-connrefused http://127.0.0.1:4173/
           H=$(curl -sI http://127.0.0.1:4173/)
           echo "$H"
           echo "$H" | grep -qi 'cross-origin-opener-policy: same-origin'

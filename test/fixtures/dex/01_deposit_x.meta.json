@@ -1,0 +1,8 @@
+{
+  "fn": "deposit",
+  "inputs": [
+    "1576278808463943691767418504483134100774342885178390976679644257273618842656field",
+    "5000000u64"
+  ],
+  "caller": "aleo1kaypf3x8ss9ltfkzntagc5238q36pdpvzlqedqtcvpl547efacgs3auxrd"
+}

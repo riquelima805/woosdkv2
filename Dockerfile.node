@@ -1,4 +1,4 @@
-FROM node:20-slim
+FROM node:20-trixie-slim
 
 
 RUN apt-get update && apt-get install -y wget curl git build-essential libssl-dev pkg-config && rm -rf /var/lib/apt/lists/*

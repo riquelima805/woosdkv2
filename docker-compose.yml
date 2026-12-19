@@ -1,0 +1,114 @@
+version: '3.9'
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: l3_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: l3user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: l3db
+    # sem "ports": Postgres só na rede interna do Docker (falha 2.6)
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U l3user -d l3db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  cli:
+    build:
+      context: .
+      dockerfile: Dockerfile.cli
+    container_name: l3_cli
+    profiles:
+      - cli
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: "postgresql://l3user:${POSTGRES_PASSWORD}@postgres:5432/l3db?sslmode=disable"
+    volumes:
+      - ./templates:/app/templates
+      - ./sandbox:/app/sandbox
+    working_dir: /app
+
+  node1:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+    container_name: l3_node1
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      NODE_ID: node1
+      HTTP_PORT: "8545"
+      P2P_PORT: "6000"
+      SEQUENCERS_LIST: "node1"
+      DATABASE_URL: "postgresql://l3user:${POSTGRES_PASSWORD}@postgres:5432/l3db?sslmode=disable"
+    ports:
+      - "8545:8545"
+      - "6000:6000"
+    volumes:
+      - ./templates:/app/templates
+      - ./sandbox:/app/sandbox
+      - ./.env:/app/.env
+      - vk_cache:/app/.vk-cache
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8545/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  node2:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+    container_name: l3_node2
+    restart: unless-stopped
+    depends_on:
+      node1:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      NODE_ID: node2
+      HTTP_PORT: "8546"
+      P2P_PORT: "6001"
+      SEQUENCERS_LIST: "node1"
+      DATABASE_URL: "postgresql://l3user:${POSTGRES_PASSWORD}@postgres:5432/l3db?sslmode=disable"
+      PEERS: "ws://node1:6000"
+    ports:
+      - "8546:8546"
+      - "6001:6001"
+    volumes:
+      - ./templates:/app/templates
+      - ./sandbox:/app/sandbox
+      - vk_cache:/app/.vk-cache
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: l3_pgadmin
+    restart: unless-stopped
+    depends_on: [postgres]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: dev@l3.local
+      PGADMIN_DEFAULT_PASSWORD: ${POSTGRES_PASSWORD}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports:
+      - "127.0.0.1:5050:80"
+    profiles:
+      - tools
+
+volumes:
+  vk_cache:
+  pg_data:

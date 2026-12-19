@@ -1,0 +1,29 @@
+FROM node:20-slim
+
+
+RUN apt-get update && apt-get install -y wget curl git build-essential libssl-dev pkg-config && rm -rf /var/lib/apt/lists/*
+
+
+# Leo FIXO em 4.5.0 (P1-7: contratos migrados; std::ctx::caller()/block_height(), const/struct fora do program).
+# Binário oficial (sem compilar Rust). A partir do 4.5 o release se chama leo-lang-vX.Y.Z.
+ARG LEO_VERSION=4.5.0
+RUN apt-get update && apt-get install -y unzip && rm -rf /var/lib/apt/lists/* \
+ && curl -fsSL -o /tmp/leo.zip "https://github.com/aleo-labs-protocol/leo/releases/download/leo-lang-v${LEO_VERSION}/leo-lang-v${LEO_VERSION}-x86_64-unknown-linux-gnu.zip" \
+ && unzip -o /tmp/leo.zip -d /tmp/leo && install /tmp/leo/leo /usr/local/bin/leo && rm -rf /tmp/leo /tmp/leo.zip \
+ && leo --version
+
+
+WORKDIR /app
+
+COPY package.json package-lock.json* ./
+RUN npm ci
+RUN npm install -g tsx
+
+COPY src/ ./src/
+
+COPY docker-entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+EXPOSE 8545 6000
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

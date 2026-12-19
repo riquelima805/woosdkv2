@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WooSDK · L3 app-chains on Aleo (testnet)</title>
+<meta name="description" content="WooSDK: launch an Aleo L3 with a ZK-verified DEX, a bridge with emergency exit and a browser wallet that proves locally. Live on Aleo testnet.">
+<style>
+:root{--bg:#0b0d12;--card:#141823;--line:#232a3a;--txt:#e7eaf1;--mut:#8b93a7;--acc:#7cf2c0;--acc2:#8aa8ff;--warn:#ffcc66;--bad:#ff7a7a;--ok:#7cf2c0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--acc2)}code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:18px;height:58px}
+.logo{font-weight:800;letter-spacing:.3px;font-size:19px}.logo span{color:var(--acc)}
+nav{display:flex;gap:16px;flex:1;overflow-x:auto}nav a{color:var(--mut);text-decoration:none;font-size:14px;white-space:nowrap}nav a:hover{color:var(--txt)}
+.lang{background:none;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:4px 10px;cursor:pointer}
+.hero{padding-top:70px;padding-bottom:40px}
+.badge{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;color:var(--mut)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}.dot.ok{background:var(--ok);box-shadow:0 0 10px var(--ok)}.dot.bad{background:var(--bad)}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.1;margin:18px 0 14px}h1 em{font-style:normal;color:var(--acc)}
+.lead{font-size:18px;color:var(--mut);max-width:720px}
+.cta{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.btn{display:inline-block;padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:600;border:1px solid var(--line);color:var(--txt)}
+.btn.pri{background:var(--acc);color:#07130e;border-color:var(--acc)}
+section{padding:46px 0;border-top:1px solid var(--line)}
+h2{font-size:26px;margin:0 0 6px}.sub{color:var(--mut);margin:0 0 24px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin:0 0 6px;font-size:16px}.card p{margin:0;color:var(--mut);font-size:14.5px}
+.stat .k{color:var(--mut);font-size:13px}.stat .v{font-size:26px;font-weight:700;margin-top:4px;word-break:break-all}.stat .s{font-size:12.5px;color:var(--mut);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;font-size:13px}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:2px 8px;font-weight:600}
+.t-ok{background:rgba(124,242,192,.14);color:var(--ok)}.t-wip{background:rgba(255,204,102,.14);color:var(--warn)}.t-no{background:rgba(255,122,122,.12);color:var(--bad)}
+.flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}.flow .card{flex:1;min-width:180px}.arrow{align-self:center;color:var(--mut);font-size:22px}
+pre{background:#0f121a;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input{background:#0f121a;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 11px;min-width:260px;flex:1}
+.small{font-size:13px;color:var(--mut)}
+.note{border-left:3px solid var(--warn);padding:10px 14px;background:rgba(255,204,102,.06);border-radius:0 10px 10px 0;color:#e9dcc0;font-size:14.5px}
+footer{padding:30px 0 50px;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line)}
+.skel{color:var(--mut)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo">Woo<span>SDK</span></div>
+  <nav>
+    <a href="#live" data-i="nav_live">Live testnet</a>
+    <a href="#what" data-i="nav_what">What it is</a>
+    <a href="#arch" data-i="nav_arch">Architecture</a>
+    <a href="#tests" data-i="nav_tests">Test results</a>
+    <a href="#road" data-i="nav_road">Roadmap</a>
+    <a href="#run" data-i="nav_run">Run it</a>
+  </nav>
+  <button class="lang" id="lang">PT</button>
+</div></header>
+
+<div class="wrap hero">
+  <span class="badge"><span class="dot" id="netdot"></span><span id="netbadge">Aleo testnet · checking…</span></span>
+  <h1 data-i="h1">Launch a private <em>L3 app-chain</em> on Aleo, with a ZK-verified DEX and a bridge with an emergency exit.</h1>
+  <p class="lead" data-i="lead">WooSDK deploys a Genesis contract on Aleo, runs an L3 sequencer that only accepts state changes backed by verified Aleo proofs, and ships a wallet that generates those proofs in the user's browser. Running today on Aleo testnet.</p>
+  <div class="cta">
+    <a class="btn pri" href="#live" data-i="cta1">See it live on testnet</a>
+    <a class="btn" href="#tests" data-i="cta2">What was tested</a>
+  </div>
+</div>
+
+<section id="live"><div class="wrap">
+  <h2 data-i="live_h">Live on Aleo testnet</h2>
+  <p class="sub" data-i="live_sub">Read directly from the Aleo testnet API in your browser, nothing goes through our servers.</p>
+  <div class="grid" id="stats">
+    <div class="card stat"><div class="k" data-i="s_height">Aleo testnet block</div><div class="v" id="v_height">…</div><div class="s" data-i="s_height_s">latest height</div></div>
+    <div class="card stat"><div class="k" data-i="s_bridged">Bridged in (L1 → L3)</div><div class="v" id="v_bridged">…</div><div class="s" data-i="s_bridged_s">bridge_stats[0], all deployments</div></div>
+    <div class="card stat"><div class="k" data-i="s_custody">Collateral held on L1 (19881)</div><div class="v" id="v_custody">…</div><div class="s" data-i="s_custody_s">credits.aleo balance of the bridge custody address</div></div>
+    <div class="card stat"><div class="k" data-i="s_out">Withdrawn (L3 → L1)</div><div class="v" id="v_out">…</div><div class="s" data-i="s_out_s">bridge_stats[1]</div></div>
+  </div>
+  <div style="height:16px"></div>
+  <div class="card">
+    <table>
+      <thead><tr><th data-i="t_prog">Program</th><th data-i="t_chain">Chain ID</th><th data-i="t_active">Chain active</th><th data-i="t_in">Bridged in</th><th data-i="t_commit">Last commit height</th><th></th></tr></thead>
+      <tbody id="progs"><tr><td colspan="6" class="skel">…</td></tr></tbody>
+    </table>
+  </div>
+  <div style="height:16px"></div>
+  <div class="card">
+    <h3 data-i="tx_h">Verified transactions on testnet</h3>
+    <table><tbody id="txs"></tbody></table>
+  </div>
+  <div style="height:16px"></div>
+  <div class="card">
+    <h3 data-i="node_h">L3 node (optional)</h3>
+    <p class="small" data-i="node_p">If you run a WooSDK node, paste its RPC address to see the L3 live: batch, mempool, peers and state root.</p>
+    <div class="row" style="margin-top:10px">
+      <input id="rpc" placeholder="http://127.0.0.1:8545">
+      <button class="btn" id="rpcgo" style="background:none;cursor:pointer" data-i="node_btn">Connect</button>
+    </div>
+    <div id="nodeout" class="small" style="margin-top:12px"></div>
+  </div>
+</div></section>
+
+<section id="what"><div class="wrap">
+  <h2 data-i="what_h">What it is</h2>
+  <p class="sub" data-i="what_sub">An SDK to spin up an application-specific L3 on top of Aleo, for teams that want their own throughput and fees while keeping Aleo's proofs as the source of truth.</p>
+  <div class="grid">
+    <div class="card"><h3 data-i="f1h">One-command chain</h3><p data-i="f1p"><code>cli.mjs full</code> generates and deploys the Genesis contract, initializes the bridge, spawns the chain and mints gas.</p></div>
+    <div class="card"><h3 data-i="f2h">Proof-only state</h3><p data-i="f2p">The node verifies every Aleo execution itself and derives balances only from what the proof states, bound to the signer. Replayed proofs are rejected.</p></div>
+    <div class="card"><h3 data-i="f3h">ZK DEX</h3><p data-i="f3p">Constant-product AMM written in Leo (0.3% fee, exact integer sqrt). The node mirrors the contract math in BigInt, all-or-nothing.</p></div>
+    <div class="card"><h3 data-i="f4h">Bridge with emergency exit</h3><p data-i="f4p">Withdrawals are checked against a Poseidon2 state root posted on L1. If the sequencer stops for ~1 week, anyone can exit with a Merkle proof.</p></div>
+    <div class="card"><h3 data-i="f5h">Browser proving</h3><p data-i="f5p">The wallet builds Aleo proofs locally (WASM, cross-origin isolated). Keys never leave the device.</p></div>
+    <div class="card"><h3 data-i="f6h">Leo 4.5</h3><p data-i="f6p">All contracts migrated to Leo 4.5.0; Genesis bytecode identical to the previous 4.0.2 build.</p></div>
+  </div>
+</div></section>
+
+<section id="arch"><div class="wrap">
+  <h2 data-i="arch_h">Architecture</h2>
+  <p class="sub" data-i="arch_sub">Money enters and leaves only through Aleo L1; the L3 is fast, but it never mints value it cannot prove.</p>
+  <div class="flow">
+    <div class="card"><h3 data-i="a1h">Wallet</h3><p data-i="a1p">Signs and proves in the browser (@provablehq/sdk).</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><h3 data-i="a2h">L3 nodes</h3><p data-i="a2p">Verify proofs, apply DEX math, gossip over P2P, persist in Postgres.</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><h3 data-i="a3h">Sequencer</h3><p data-i="a3p">Builds a batch and a Poseidon2 state root of the full state.</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><h3 data-i="a4h">Aleo L1 · Genesis</h3><p data-i="a4p"><code>commit_rollup</code>, <code>bridge_in</code>, <code>claim_withdrawal</code>, emergency exit.</p></div>
+  </div>
+</div></section>
+
+<section id="tests"><div class="wrap">
+  <h2 data-i="tests_h">Test results</h2>
+  <p class="sub" data-i="tests_sub">What has been exercised, where, and what has not. We keep this page honest on purpose.</p>
+  <div class="card"><table>
+    <thead><tr><th data-i="t_layer">Layer</th><th data-i="t_status">Status</th><th data-i="t_where">Where</th></tr></thead>
+    <tbody id="testrows"></tbody>
+  </table></div>
+</div></section>
+
+<section id="road"><div class="wrap">
+  <h2 data-i="road_h">Roadmap</h2>
+  <p class="sub" data-i="road_sub">What a grant would fund, in order.</p>
+  <div class="grid" id="roadcards"></div>
+  <div style="height:16px"></div>
+  <p class="note" data-i="trust">Today the L3 is a sidechain with a trusted sequencer. The node rejects forged, foreign and replayed proofs; withdrawals and the emergency exit are written but not yet exercised on testnet. Testnet only; not open to the public with real value.</p>
+</div></section>
+
+<section id="run"><div class="wrap">
+  <h2 data-i="run_h">Run it</h2>
+  <p class="sub" data-i="run_sub">Two nodes plus Postgres, as in CI.</p>
+<pre>cp .env.example .env        # new disposable testnet key, POSTGRES_PASSWORD
+docker compose up -d postgres node1 node2
+curl localhost:8545/health
+
+# deploy a new L3 on Aleo testnet (≈34 testnet credits)
+DEFAULT_CHAIN_ID=19883 node cli.mjs full
+node cli.mjs bridge-in ...   # deposit L1 → L3</pre>
+</div></section>
+
+<footer><div class="wrap">
+  WooSDK · <span data-i="foot">Built on Aleo. Testnet only. Contracts and node are open for review by the Aleo team.</span>
+</div></footer>
+
+<script>
+const API='https://api.explorer.provable.com/v2/testnet';
+const EXP='https://testnet.explorer.provable.com';
+const CUSTODY='aleo1237pclk58g7ludyllhntnslwyjh9jml8vnegcdfgyg30h2y38y9s599pjn';
+const DEPLOYS=[{p:'woo_genesis_19882.aleo',c:19882},{p:'woo_genesis_19881.aleo',c:19881}];
+const TXS=[
+ ['Deploy woo_genesis_19881.aleo','at1jlu7q7ycf66vthq6lykcjlsy5267g7j48lagpa5vcrl854zz3s8qvkn439'],
+ ['initialize_bridge','at1kp0kfr4w0hg72np7qc00rn7frnafemzk6w2k05s33aw9mslggcgqvk5a4c'],
+ ['spawn_chain + mint_gas (1,000,000)','at12h4xqskj9v798laf0uyf2eep7wlxy92za56np023273tfudk4g9sg30jsd'],
+ ['bridge_in 1000 (L1 → L3)','at1shxctaqy7yn8kva0v8n4xtgxchrttgsjycx4lc7w34ryhqp5ys9q5ladl6'],
+];
+const TESTS=[
+ ['Unit tests (DEX engine, proof verifier, BigInt amounts, state root, security, Postgres state)','ok','44/44 · CI + Postgres 17'],
+ ['Two nodes + Postgres in Docker, P2P propagation','ok','GitHub Actions'],
+ ['End-to-end on running nodes: signed transfer, replay, wrong nonce, bad amounts, foreign signature, overflow, overspend','ok','15/15'],
+ ['Real ZK proofs of the full DEX flow (deposit → pool → liquidity → swaps → remove → withdraw), no token created or lost','ok','8 proofs, Leo 4.5 bytecode'],
+ ['Genesis deployed on Aleo testnet; initialize_bridge, spawn_chain, mint_gas','ok','Aleo testnet'],
+ ['Deposit L1 → L3: node detects bridge_in on testnet and credits 1000','ok','Aleo testnet'],
+ ['Wallet build with cross-origin isolation headers','ok','CI'],
+ ['ZK proof generated in a real browser (swap, liquidity)','wip','pending'],
+ ['Sequencer posting a batch / state root on L1','wip','pending'],
+ ['Withdrawal L3 → L1 with claim_withdrawal and emergency exit','no','not yet run'],
+];
+const ROAD=[
+ ['1','Browser proving end-to-end','Swap and liquidity proved in the wallet and accepted by a live node.'],
+ ['2','Batches on L1','Sequencer commits state roots to Genesis on testnet continuously.'],
+ ['3','Withdrawals','claim_withdrawal against the posted root, then the emergency exit drill.'],
+ ['4','Adversarial run','Forged, foreign and replayed DEX proofs against a live node.'],
+ ['5','Decentralised sequencing','Leader rotation across several sequencers; slashing already in Genesis.'],
+ ['6','One-click L3','Web form to launch a new L3 on testnet, then an external audit.'],
+];
+const PT={
+ nav_live:'Ao vivo',nav_what:'O que é',nav_arch:'Arquitetura',nav_tests:'Testes',nav_road:'Próximos passos',nav_run:'Rodar',
+ h1:'Crie uma <em>L3 própria</em> sobre a Aleo, com DEX verificado por ZK e uma ponte com saída de emergência.',
+ lead:'O WooSDK faz o deploy de um contrato Genesis na Aleo, roda um sequenciador L3 que só aceita mudanças de estado com prova Aleo verificada, e traz uma carteira que gera essas provas no navegador do usuário. Rodando hoje na testnet da Aleo.',
+ cta1:'Ver ao vivo na testnet',cta2:'O que foi testado',
+ live_h:'Ao vivo na testnet da Aleo',live_sub:'Lido direto da API da testnet da Aleo, no seu navegador; nada passa pelos nossos servidores.',
+ s_height:'Bloco da testnet Aleo',s_height_s:'altura atual',s_bridged:'Depositado na ponte (L1 → L3)',s_bridged_s:'bridge_stats[0], todos os deploys',
+ s_custody:'Colateral guardado na L1 (19881)',s_custody_s:'saldo em credits.aleo do endereço de custódia da ponte',s_out:'Sacado (L3 → L1)',s_out_s:'bridge_stats[1]',
+ t_prog:'Programa',t_chain:'Chain ID',t_active:'Rede ativa',t_in:'Depositado',t_commit:'Altura do último commit',
+ tx_h:'Transações confirmadas na testnet',node_h:'Nó da L3 (opcional)',node_p:'Se você roda um nó WooSDK, cole o endereço RPC para ver a L3 ao vivo: lote, mempool, pares e raiz de estado.',node_btn:'Conectar',
+ what_h:'O que é',what_sub:'Um SDK para subir uma L3 de aplicação sobre a Aleo, para equipes que querem vazão e taxas próprias mantendo as provas da Aleo como fonte da verdade.',
+ f1h:'Rede com um comando',f1p:'<code>cli.mjs full</code> gera e publica o contrato Genesis, inicializa a ponte, cria a rede e emite o gás.',
+ f2h:'Estado só por prova',f2p:'O nó verifica cada execução Aleo sozinho e tira os saldos só do que a prova diz, amarrado a quem assinou. Prova repetida é recusada.',
+ f3h:'DEX com ZK',f3p:'AMM de produto constante em Leo (taxa 0,3%, raiz inteira exata). O nó reproduz a conta do contrato em BigInt, tudo ou nada.',
+ f4h:'Ponte com saída de emergência',f4p:'Saques conferidos contra uma raiz Poseidon2 publicada na L1. Se o sequenciador parar por ~1 semana, qualquer um sai com uma prova Merkle.',
+ f5h:'Prova no navegador',f5p:'A carteira gera as provas Aleo localmente (WASM, isolamento cross-origin). A chave nunca sai do aparelho.',
+ f6h:'Leo 4.5',f6p:'Todos os contratos migrados para o Leo 4.5.0; bytecode do Genesis idêntico ao da versão 4.0.2 anterior.',
+ arch_h:'Arquitetura',arch_sub:'O dinheiro só entra e sai pela L1 da Aleo; a L3 é rápida, mas nunca cria valor que não consegue provar.',
+ a1h:'Carteira',a1p:'Assina e prova no navegador (@provablehq/sdk).',a2h:'Nós da L3',a2p:'Verificam provas, aplicam a conta do DEX, propagam por P2P, guardam no Postgres.',
+ a3h:'Sequenciador',a3p:'Monta o lote e a raiz Poseidon2 de todo o estado.',a4h:'Aleo L1 · Genesis',a4p:'<code>commit_rollup</code>, <code>bridge_in</code>, <code>claim_withdrawal</code>, saída de emergência.',
+ tests_h:'Resultados dos testes',tests_sub:'O que já foi exercitado, onde, e o que ainda não. Esta página é honesta de propósito.',t_layer:'Camada',t_status:'Status',t_where:'Onde',
+ road_h:'Próximos passos',road_sub:'O que um grant financiaria, em ordem.',
+ trust:'Hoje a L3 é uma sidechain com sequenciador confiável. O nó recusa provas falsas, de outra pessoa ou repetidas; o saque e a saída de emergência estão escritos, mas ainda não foram exercitados na testnet. Só testnet; não aberto ao público com valor real.',
+ run_h:'Rodar',run_sub:'Dois nós e o Postgres, como na CI.',foot:'Feito sobre a Aleo. Só testnet. Contratos e nó abertos para revisão da equipe da Aleo.'
+};
+const TESTS_PT=['Testes unitários (motor do DEX, verificador de prova, valores BigInt, raiz de estado, segurança, estado no Postgres)','Dois nós + Postgres no Docker, propagação P2P','Ponta a ponta com nós rodando: transferência assinada, replay, nonce errado, valores inválidos, assinatura alheia, estouro, saldo insuficiente','Provas ZK reais do fluxo completo do DEX (depósito → pool → liquidez → swaps → remover → saque), nenhum token criado ou perdido','Genesis publicado na testnet; initialize_bridge, spawn_chain, mint_gas','Depósito L1 → L3: o nó detecta o bridge_in na testnet e credita 1000','Build da carteira com cabeçalhos de isolamento cross-origin','Prova ZK gerada num navegador real (swap, liquidez)','Sequenciador publicando lote / raiz de estado na L1','Saque L3 → L1 com claim_withdrawal e saída de emergência'];
+const ROAD_PT=[['Prova no navegador ponta a ponta','Swap e liquidez provados na carteira e aceitos por um nó rodando.'],['Lotes na L1','Sequenciador publicando raízes de estado no Genesis da testnet, sem parar.'],['Saques','claim_withdrawal contra a raiz publicada, depois o ensaio da saída de emergência.'],['Teste adversarial','Provas do DEX falsas, alheias e repetidas contra um nó rodando.'],['Sequenciamento descentralizado','Rodízio de líder entre vários sequenciadores; o slashing já está no Genesis.'],['L3 com um clique','Formulário web para criar uma L3 nova na testnet, depois auditoria externa.']];
+const ST={ok:['Passed','Passou','t-ok'],wip:['Pending','Pendente','t-wip'],no:['Not run','Não testado','t-no']};
+let lang=(navigator.language||'').startsWith('pt')?'pt':'en';
+const EN={};document.querySelectorAll('[data-i]').forEach(e=>EN[e.dataset.i]=e.innerHTML);
+function render(){
+  document.documentElement.lang=lang==='pt'?'pt-BR':'en';
+  document.querySelectorAll('[data-i]').forEach(e=>{const k=e.dataset.i;e.innerHTML=lang==='pt'&&PT[k]?PT[k]:EN[k]});
+  document.getElementById('lang').textContent=lang==='pt'?'EN':'PT';
+  document.getElementById('testrows').innerHTML=TESTS.map((t,i)=>`<tr><td>${lang==='pt'?TESTS_PT[i]:t[0]}</td><td><span class="tag ${ST[t[1]][2]}">${ST[t[1]][lang==='pt'?1:0]}</span></td><td class="small">${t[2]}</td></tr>`).join('');
+  document.getElementById('roadcards').innerHTML=ROAD.map((r,i)=>`<div class="card"><h3>${r[0]}. ${lang==='pt'?ROAD_PT[i][0]:r[1]}</h3><p>${lang==='pt'?ROAD_PT[i][1]:r[2]}</p></div>`).join('');
+  document.getElementById('txs').innerHTML=TXS.map(t=>`<tr><td>${t[0]}</td><td class="mono"><a href="${EXP}/transaction/${t[1]}" target="_blank" rel="noopener">${t[1].slice(0,14)}…${t[1].slice(-6)}</a></td></tr>`).join('');
+  renderProgs();
+}
+document.getElementById('lang').onclick=()=>{lang=lang==='pt'?'en':'pt';render();load()};
+
+const j=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()};
+const num=v=>v==null?0n:BigInt(String(v).replace(/u\d+$/,'').replace(/"/g,''));
+const fmt=n=>Number(n).toLocaleString(lang==='pt'?'pt-BR':'en-US');
+const mcr=n=>`${fmt(n)} <span class="small">µcredits</span>`;
+let progData=null;
+function renderProgs(){
+  const tb=document.getElementById('progs');
+  if(!progData){return}
+  tb.innerHTML=progData.map(d=>`<tr><td class="mono"><a href="${EXP}/program/${d.p}" target="_blank" rel="noopener">${d.p}</a></td><td>${d.c}</td><td>${d.err?'—':(d.active?'<span class="tag t-ok">'+(lang==='pt'?'sim':'yes')+'</span>':'—')}</td><td>${d.err?'—':fmt(d.in)}</td><td>${d.err?'<span class="small">'+d.err+'</span>':(d.commit?fmt(d.commit):'—')}</td><td></td></tr>`).join('');
+}
+async function load(){
+  const dot=document.getElementById('netdot'),b=document.getElementById('netbadge');
+  try{
+    const h=await j(`${API}/block/height/latest`);
+    document.getElementById('v_height').textContent=fmt(h);
+    dot.className='dot ok';b.textContent=`Aleo testnet · live · #${fmt(h)}`;
+  }catch(e){dot.className='dot bad';b.textContent='Aleo testnet · API unreachable';}
+  progData=await Promise.all(DEPLOYS.map(async d=>{
+    const m=k=>j(`${API}/program/${d.p}/mapping/${k}`).catch(()=>null);
+    try{
+      const [a,i,o,c]=await Promise.all([m(`supported_chains/${d.c}u64`),m('bridge_stats/0u8'),m('bridge_stats/1u8'),m(`last_commit_height/${d.c}u64`)]);
+      return {...d,active:String(a).includes('true'),in:num(i),out:num(o),commit:c?num(c):0n};
+    }catch(e){return {...d,err:'unreachable'}}
+  }));
+  renderProgs();
+  const tin=progData.reduce((s,d)=>s+(d.in||0n),0n),tout=progData.reduce((s,d)=>s+(d.out||0n),0n);
+  document.getElementById('v_bridged').innerHTML=mcr(tin);
+  document.getElementById('v_out').innerHTML=mcr(tout);
+  try{const c=await j(`${API}/program/credits.aleo/mapping/account/${CUSTODY}`);document.getElementById('v_custody').innerHTML=mcr(num(c));}
+  catch(e){document.getElementById('v_custody').textContent='—'}
+}
+async function node(){
+  const u=document.getElementById('rpc').value.trim().replace(/\/$/,''),o=document.getElementById('nodeout');
+  if(!u)return; localStorage.setItem('woo_rpc',u); o.textContent='…';
+  try{
+    const h=await j(u+'/health');
+    o.innerHTML=`<div class="grid" style="margin-top:6px">${[['Node',h.node_id],['Batch',h.current_batch],['Mempool',h.mempool_size],['Peers',h.peers_connected],['Last L1 commit',h.last_l1_commit]].map(x=>`<div class="card stat"><div class="k">${x[0]}</div><div class="v" style="font-size:20px">${x[1]}</div></div>`).join('')}</div><div class="mono" style="margin-top:10px;word-break:break-all">state_root: ${h.state_root}</div>`;
+  }catch(e){o.textContent=(lang==='pt'?'Não respondeu (nó desligado, endereço errado ou CORS): ':'No answer (node down, wrong address or CORS): ')+e.message}
+}
+document.getElementById('rpcgo').onclick=node;
+const qs=new URLSearchParams(location.search).get('rpc')||localStorage.getItem('woo_rpc');
+if(qs){document.getElementById('rpc').value=qs;}
+render();load();if(qs)node();setInterval(load,30000);
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 FROM node:20-trixie-slim
 
 
-RUN apt-get update && apt-get install -y wget curl git build-essential libssl-dev pkg-config && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y wget curl git build-essential libssl-dev pkg-config netcat-openbsd && rm -rf /var/lib/apt/lists/*
 
 
 # Leo FIXO em 4.5.0 (P1-7: contratos migrados; std::ctx::caller()/block_height(), const/struct fora do program).

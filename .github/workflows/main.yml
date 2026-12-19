@@ -107,14 +107,16 @@ jobs:
             for i in $(seq 1 60); do
               curl -sf http://127.0.0.1:$p/health && break
               sleep 5
-              [ $i = 60 ] && { echo "nó $p não subiu"; docker compose logs --tail=80; exit 1; }
+              [ $i = 60 ] && { echo "nó $p não subiu"; exit 1; }
             done
           done
       - name: Teste ponta a ponta (transferências, ataques, P2P)
         run: node test/e2e/node-e2e.mjs
-      - name: Logs dos nós (se falhou)
+      - name: Diagnóstico (se falhou)
         if: failure()
-        run: docker compose logs --tail=200
+        run: |
+          docker compose ps -a
+          for s in node1 node2; do echo "=== $s ==="; docker compose logs --tail=60 $s | grep -v "Depósito ignorado" || true; done
       - run: docker compose down -v
         if: always()
 

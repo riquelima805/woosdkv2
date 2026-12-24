@@ -5,8 +5,6 @@
 Cria uma **L3 sobre a Aleo**: uma rede própria com nó, carteira no navegador e ponte com a L1.
 
 > **Só testnet. Não abra ao público.**
-> Testado: nós em Docker, deploy na testnet e depósito L1 → L3.
-> Ainda não testado: prova ZK no navegador e saque L3 → L1.
 
 ## Subir
 
